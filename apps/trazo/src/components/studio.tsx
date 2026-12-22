@@ -17,6 +17,7 @@ export function Studio() {
 
   useEffect(() => {
     document.documentElement.lang = es ? "es" : "en";
+    document.title = es ? "Trazo: letreros pintados a pulso" : "Trazo: signs painted by hand";
   }, [es]);
   useEffect(() => {
     void loadDocs();

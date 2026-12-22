@@ -25,7 +25,6 @@ export function Studio() {
   const w = words[lang];
 
   useEffect(() => {
-    document.documentElement.lang = first.lang;
     const song = first.code ? unpack(first.code, words[first.lang].mine) : null;
     useLoom.setState({ lang: first.lang, ...(song ? { song } : {}) });
   }, [first]);

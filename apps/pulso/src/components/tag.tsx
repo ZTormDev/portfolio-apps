@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { words } from "@/lib/i18n";
 import { useLoom } from "@/lib/store";
 
@@ -10,9 +11,12 @@ export function Tag() {
   const lang = useLoom((s) => s.lang);
   const w = words[lang];
   const to = lang === "es" ? "en" : "es";
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = `Pulso: ${w.tag[0].toLowerCase()}${w.tag.slice(1)}`;
+  }, [lang, w]);
   const speak = () => {
     useLoom.setState({ lang: to });
-    document.documentElement.lang = to;
     history.replaceState(null, "", `${location.pathname}${to === "en" ? "?lang=en" : ""}${location.hash}`);
   };
   return (

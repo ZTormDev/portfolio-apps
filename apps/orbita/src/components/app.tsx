@@ -46,6 +46,7 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.lang = lang;
+    document.title = lang === "es" ? "Órbita — Satélites en tiempo real" : "Órbita — Satellites in real time";
   }, [lang]);
 
   useEffect(() => {
@@ -88,11 +89,12 @@ export function App() {
     setFollow(andFollow);
   }, []);
   const onScenePick = useCallback((i: number | null) => select(i, false), [select]);
+  const onDrag = useCallback(() => setFollow(false), []);
 
   return (
     <main className="relative h-svh w-full overflow-hidden bg-[#020306] font-sans text-white selection:bg-[#ff5b2e]">
       <div className="absolute inset-0">
-        <Scene ready={status.kind === "ready"} visible={visible} selected={selected} onSelect={onScenePick} follow={follow} observer={observer} />
+        <Scene ready={status.kind === "ready"} visible={visible} selected={selected} onSelect={onScenePick} follow={follow} onDrag={onDrag} observer={observer} />
       </div>
 
       {/* vignette so panels read over the globe */}

@@ -17,12 +17,13 @@ type Props = {
   selected: number | null;
   onSelect: (i: number | null) => void;
   follow: boolean;
+  onDrag: () => void;
   observer: Observer;
 };
 
 export default function Scene(props: Props) {
   // narrow screens need the camera further away for the whole globe to fit
-  const start = latLonToScene(props.observer.lat, props.observer.lon, window.innerWidth < 768 ? 8.5 : 5.4);
+  const start = latLonToScene(props.observer.lat, props.observer.lon, window.innerWidth < PHONE ? 8.5 : 5.4);
   return (
     <Canvas
       camera={{ position: start, fov: 38, near: 0.01, far: 400 }}
@@ -34,7 +35,7 @@ export default function Scene(props: Props) {
       <Earth />
       <Atmosphere />
       {props.ready && <Satellites visible={props.visible} selected={props.selected} onSelect={props.onSelect} />}
-      {props.ready && props.selected !== null && <Selection index={props.selected} follow={props.follow} />}
+      {props.ready && props.selected !== null && <Selection index={props.selected} />}
       <ObserverMarker observer={props.observer} />
       <OrbitControls
         makeDefault
@@ -46,8 +47,105 @@ export default function Scene(props: Props) {
         minDistance={1.25}
         maxDistance={16}
       />
+      <Rig index={props.ready ? props.selected : null} follow={props.follow} onDrag={props.onDrag} />
     </Canvas>
   );
+}
+
+/* ------------------------------- Camera ------------------------------- */
+
+/** Narrower than this, the panel of the satellite covers the lower half of the screen (`md` in the layout). */
+const PHONE = 768;
+const { clamp, degToRad, euclideanModulo } = THREE.MathUtils;
+/** The short way from one longitude to another. */
+const turn = (from: number, to: number) => euclideanModulo(to - from + Math.PI, 2 * Math.PI) - Math.PI;
+
+/**
+ * Follows a satellite with the whole globe in view. It turns around the Earth instead of cutting through it and, when the satellite
+ * flies over the night, it moves towards the Sun so that some day is always in sight. A drag hands the camera back to the visitor.
+ */
+function Rig({ index, follow, onDrag }: { index: number | null; follow: boolean; onDrag: () => void }) {
+  const gl = useThree((s) => s.gl);
+  const controls = useThree((s) => s.controls) as OrbitControlsImpl | null;
+  const rec = useMemo(() => (index === null ? null : satrecOf(sats.meta[index])), [index]);
+  const rig = useRef({ fresh: true, side: 1, radius: 0, zoom: 0, shift: 0, speed: [0, 0, 0], sat: new THREE.Spherical(), before: new THREE.Spherical(), at: new THREE.Spherical(), v: new THREE.Vector3() });
+
+  useEffect(() => {
+    rig.current.fresh = true;
+  }, [rec, follow]);
+
+  useEffect(() => {
+    const el = gl.domElement;
+    const down = new Map<number, [number, number]>();
+    const press = (e: PointerEvent) => void down.set(e.pointerId, [e.clientX, e.clientY]);
+    const lift = (e: PointerEvent) => void down.delete(e.pointerId);
+    const move = (e: PointerEvent) => {
+      const from = down.get(e.pointerId);
+      // two fingers zoom, and that does not stop it from following
+      if (from && down.size === 1 && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 5) onDrag();
+    };
+    el.addEventListener("pointerdown", press);
+    el.addEventListener("pointermove", move);
+    for (const type of ["pointerup", "pointercancel", "pointerleave"] as const) el.addEventListener(type, lift);
+    return () => {
+      el.removeEventListener("pointerdown", press);
+      el.removeEventListener("pointermove", move);
+      for (const type of ["pointerup", "pointercancel", "pointerleave"] as const) el.removeEventListener(type, lift);
+    };
+  }, [gl, onDrag]);
+
+  useFrame(({ camera, size }, delta) => {
+    const r = rig.current;
+    const dt = Math.min(delta, 0.05);
+    const phone = size.width < PHONE;
+
+    // on phones the globe moves up, to the part of the screen that the panel leaves free
+    r.shift += ((phone && rec ? 0.17 : 0) - r.shift) * (1 - Math.exp(-dt * 5));
+    const lift = Math.round(r.shift * size.height);
+    if (lift) camera.setViewOffset(size.width, size.height, 0, lift, size.width, size.height);
+    else if (camera.view?.enabled) camera.clearViewOffset();
+
+    const now = new Date(simNow());
+    const st = follow && rec ? satState(rec, now) : null;
+    if (!st) return;
+    const { sat, before, at, v, speed } = r;
+    sat.setFromVector3(v.set(...st.pos));
+    at.setFromVector3(camera.position);
+    if (r.fresh) {
+      r.zoom = Math.max(phone ? 7.2 : 4.7, sat.radius + 1.2);
+      speed.fill(0);
+      before.copy(sat);
+    } else if (Math.abs(at.radius - r.radius) > 1e-3) r.zoom = at.radius; // the visitor zoomed: it stays there
+
+    // Up to 40° towards the Sun, less if that would push the satellite out of the picture.
+    const half = degToRad(19);
+    const edge = 0.55 * Math.min(half, Math.atan(Math.tan(half) * (size.width / size.height)));
+    const most = Math.min(degToRad(40), Math.asin(Math.min(1, (r.zoom * Math.sin(edge)) / sat.radius)) - edge);
+    const [sx, , sz] = sunDirection(now);
+    const sun = turn(sat.theta, Math.atan2(sx, sz));
+    // Around midnight both sides are as good, so it keeps the one it has.
+    if (r.fresh || Math.abs(sun) < degToRad(150)) r.side = sun < 0 ? -1 : 1;
+    const away = euclideanModulo(sun * r.side, 2 * Math.PI);
+    const theta = sat.theta + r.side * clamp(away - degToRad(65), 0, Math.max(0, most));
+    const phi = clamp(sat.phi, degToRad(15), degToRad(165));
+
+    // A spring that moves along with the satellite, so it does not fall behind at ×300.
+    const spring = (i: number, gap: number, pace: number) => {
+      const own = Math.abs(pace) < 0.5 ? pace / Math.max(dt, 1e-3) : 0;
+      speed[i] += (gap * 3.2 - 3.6 * (speed[i] - own)) * dt;
+      return speed[i] * dt;
+    };
+    at.theta += spring(0, turn(at.theta, theta), turn(before.theta, sat.theta));
+    at.phi += spring(1, phi - at.phi, sat.phi - before.phi);
+    at.radius += spring(2, r.zoom - at.radius, 0);
+    before.copy(sat);
+    r.fresh = false;
+    camera.position.setFromSpherical(at.makeSafe());
+    controls?.update();
+    r.radius = camera.position.length();
+  });
+
+  return null;
 }
 
 /* ------------------------------- Earth ------------------------------- */
@@ -80,15 +178,18 @@ const earthFragment = /* glsl */ `
     float day = smoothstep(-0.10, 0.22, d);
 
     vec3 dayC = texture2D(dayMap, vUv).rgb * (0.06 + 1.1 * max(d, 0.0));
-    vec3 nightTex = texture2D(nightMap, vUv).rgb;
-    float lights = smoothstep(0.12, 0.75, dot(nightTex, vec3(0.299, 0.587, 0.114)));
-    vec3 nightC = vec3(0.006, 0.012, 0.028) + vec3(1.0, 0.68, 0.36) * lights * 1.6;
+    // In this map the land and the sea are blue, so red is what tells the cities apart. The bias keeps small towns from fading with distance.
+    vec3 nightTex = texture2D(nightMap, vUv, -1.0).rgb;
+    float lights = smoothstep(0.007, 0.09, nightTex.r);
+    vec3 nightC = vec3(0.004, 0.008, 0.02) + nightTex * 0.55 + vec3(1.0, 0.68, 0.36) * lights * 1.5;
 
+    // The photo has almost black seas: this gives them the blue of the daylight, and the Sun a small bright core with a wide soft glow.
     float water = texture2D(waterMap, vUv).r;
-    vec3 r = reflect(-sunDir, n);
-    float spec = pow(max(dot(r, v), 0.0), 36.0) * water * 0.55;
+    dayC += water * vec3(0.006, 0.034, 0.088) * max(d, 0.0);
+    float shine = max(dot(reflect(-sunDir, n), v), 0.0);
+    float glint = (pow(shine, 140.0) * 0.42 + pow(shine, 14.0) * 0.075) * water;
 
-    vec3 col = mix(nightC, dayC + spec * vec3(1.0, 0.93, 0.82), day);
+    vec3 col = mix(nightC, dayC + glint * vec3(1.0, 0.88, 0.68), day);
 
     float rim = pow(1.0 - max(dot(n, v), 0.0), 3.2);
     col += vec3(0.32, 0.58, 1.0) * rim * (0.08 + 0.9 * day);
@@ -396,17 +497,15 @@ function Satellites({
 
 /* ------------------------------ Selection ----------------------------- */
 
-function Selection({ index, follow }: { index: number; follow: boolean }) {
+function Selection({ index }: { index: number }) {
   const meta = sats.meta[index];
   const rec = useMemo(() => satrecOf(meta), [meta]);
   const group = useRef<THREE.Group>(null);
   const ring = useRef<THREE.Mesh>(null);
   const [paths, setPaths] = useState<{ orbit: Vec3[]; track: Vec3[] } | null>(null);
   const lastPath = useRef(0);
-  const controls = useThree((s) => s.controls) as OrbitControlsImpl | null;
-  const tmp = useMemo(() => new THREE.Vector3(), []);
 
-  useFrame(({ camera, clock }) => {
+  useFrame(({ clock }) => {
     const now = simNow();
     const st = satState(rec, new Date(now));
     if (!st || !group.current) return;
@@ -420,12 +519,6 @@ function Selection({ index, follow }: { index: number; follow: boolean }) {
       lastPath.current = clock.elapsedTime;
       const date = new Date(now);
       setPaths({ orbit: orbitPath(rec, date, meta.periodMin), track: groundTrack(rec, date, -meta.periodMin * 0.5, meta.periodMin * 1.5) });
-    }
-    if (follow) {
-      const dist = camera.position.length();
-      tmp.set(...st.pos).normalize().multiplyScalar(Math.max(dist, Math.hypot(...st.pos) + 1.2));
-      camera.position.lerp(tmp, 0.06);
-      controls?.update();
     }
   });
 

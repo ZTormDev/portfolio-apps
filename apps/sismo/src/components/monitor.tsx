@@ -94,6 +94,7 @@ export default function Monitor({ initialLang, initialId }: { initialLang: Lang;
 
   useEffect(() => {
     document.documentElement.lang = lang;
+    document.title = lang === "es" ? "Sismo: monitor sísmico global" : "Sismo: global seismic monitor";
     const url = new URL(window.location.href);
     if (lang === "en") url.searchParams.set("lang", "en");
     else url.searchParams.delete("lang");

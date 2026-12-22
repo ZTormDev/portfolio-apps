@@ -21,8 +21,11 @@ export function Gallery() {
   const w = words[lang];
 
   useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = `Grafo: ${w.tagline}`;
+  }, [lang, w]);
+  useEffect(() => {
     useRoom.setState({ lang: first.lang });
-    document.documentElement.lang = first.lang;
     if (first.a && first.b) void join(first.a, first.b);
     else void start(first.t ?? FIRST[first.lang]);
   }, [first]);

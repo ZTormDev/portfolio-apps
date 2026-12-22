@@ -225,7 +225,6 @@ export async function speak(to: Lang) {
   const route = piece?.route?.steps;
   const want = route ? [route[0], route[route.length - 1]] : [piece?.root ?? FIRST[lang]];
   set({ lang: to, ...(route ? { piece: null, before: null } : {}) });
-  document.documentElement.lang = to;
   const names = want[0] === FIRST[lang] && !route ? [FIRST[to]] : await inLanguage(lang, to, want).catch(() => []);
   if (route && names.length === 2) return join(names[0], names[1]);
   return start(names[0] ?? FIRST[to]);
