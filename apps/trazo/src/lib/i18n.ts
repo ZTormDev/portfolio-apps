@@ -1,0 +1,46 @@
+const es = {
+  tools: { pick: "Mover", nodes: "Puntos", pen: "Pluma", brush: "Pincel", vine: "Voluta", shape: "Forma", word: "Letras", drop: "Muestra", hand: "Mano" },
+  hints: {
+    pick: "Toca algo para moverlo. O toma la voluta y dibuja encima.", nodes: "Toca un trazo y mueve sus puntos. El punto amarillo cambia el grosor.", pen: "Clic para un punto, arrastra para curvar. Enter para terminar.",
+    brush: "Dibuja: la pincelada se afina sola.", vine: "Arrastra una línea y la voluta crece sola.", shape: "Arrastra para pintar la forma.", word: "Toca donde quieras escribir.", drop: "Toca algo para tomar su pintura.", hand: "Arrastra para moverte.",
+  },
+  shapes: { rect: "Tabla", oval: "Óvalo", star: "Estrella", flower: "Flor", band: "Cinta" },
+  tips: { filete: "Filete", gota: "Gota", latigo: "Látigo", parejo: "Parejo" },
+  paint: "Pintura", layers: "Capas", slots: { fill: "Color", fill2: "Degradado", line: "Borde", cast: "Sombra" }, bead: "Perlas", rim: "Orilla", heart: "Centro", stripe: "Líneas", mixIt: "Mezclar", none: "Sin pintura",
+  width: "Ancho", light: "Brillo", shade: "Sombreado", depth: "Relieve", tip: "Punta",
+  repeat: "Repetir", modes: { none: "Una vez", mirror: "Espejo", turn: "En giro" }, turns: "Vueltas",
+  vine: { size: "Grosor", leaves: "Hojas", leaf: "Tamaño de hoja", curl: "Rulo", branch: "Brotes", beads: "Perlas" }, both: "Enrollar las dos puntas", other: "Otra forma",
+  word: { size: "Tamaño", space: "Espacio", arc: "Arco", swell: "Vuelo" }, text: "Texto",
+  shape: { r: "Esquina", points: "Puntas", deep: "Hondura", soft: "Suavidad", petals: "Pétalos", rows: "Capas de pétalos", arc: "Arco", tails: "Puntas" }, corners: { scoop: "Mordida", round: "Redonda", cut: "Cortada" },
+  arrange: "Ordenar", align: { left: "Alinear a la izquierda", center: "Centrar", right: "Alinear a la derecha", top: "Alinear arriba", middle: "Centrar en alto", bottom: "Alinear abajo" }, spreadX: "Repartir a lo ancho", spreadY: "Repartir a lo alto",
+  flipX: "Voltear de lado", flipY: "Voltear de cabeza", front: "Traer adelante", back: "Llevar atrás", group: "Agrupar", ungroup: "Desagrupar", twin: "Duplicar", remove: "Borrar", points: "Editar puntos",
+  cuts: { unite: "Unir", subtract: "Restar", intersect: "Cruzar", exclude: "Excluir" },
+  undo: "Deshacer", redo: "Rehacer", replay: "Ver cómo se pinta", stop: "Terminar", export: "Exportar", signs: "Letreros", samples: "Muestras", mine: "Los míos", fresh: "Letrero nuevo", drop: "Borrar letrero", name: "Nombre del letrero",
+  only: "Solo lo elegido", svg: "SVG, para seguir editando", png: "PNG", copy: "Copiar SVG", copied: "SVG copiado", saved: "Guardado", failed: "No se pudo guardar",
+  lightDial: "Dirección de la luz", gloss: "Esmalte", snap: "Imán", fit: "Ver todo", zoomIn: "Acercar", zoomOut: "Alejar", hide: "Ocultar", show: "Mostrar", lock: "Bloquear", unlock: "Desbloquear", close: "Cerrar", rename: "Doble clic para cambiar el nombre",
+  made: "Pintado por", code: "Código", lang: "English", empty: "Todavía no hay nada pintado.",
+};
+const en: typeof es = {
+  tools: { pick: "Move", nodes: "Points", pen: "Pen", brush: "Brush", vine: "Scroll", shape: "Shape", word: "Letters", drop: "Sample", hand: "Hand" },
+  hints: {
+    pick: "Touch anything to move it. Or take the scroll and draw on top.", nodes: "Touch a stroke and move its points. The yellow dot changes the width.", pen: "Click for a point, drag to bend. Enter to finish.",
+    brush: "Draw: the stroke tapers by itself.", vine: "Drag a line and the scroll grows by itself.", shape: "Drag to paint the shape.", word: "Touch where you want to write.", drop: "Touch anything to take its paint.", hand: "Drag to move around.",
+  },
+  shapes: { rect: "Board", oval: "Oval", star: "Star", flower: "Flower", band: "Ribbon" },
+  tips: { filete: "Tapered", gota: "Drop", latigo: "Whip", parejo: "Even" },
+  paint: "Paint", layers: "Layers", slots: { fill: "Colour", fill2: "Blend", line: "Edge", cast: "Shadow" }, bead: "Beads", rim: "Rim", heart: "Heart", stripe: "Lines", mixIt: "Mix", none: "No paint",
+  width: "Width", light: "Shine", shade: "Shading", depth: "Relief", tip: "Tip",
+  repeat: "Repeat", modes: { none: "Once", mirror: "Mirror", turn: "Around" }, turns: "Turns",
+  vine: { size: "Thickness", leaves: "Leaves", leaf: "Leaf size", curl: "Curl", branch: "Shoots", beads: "Beads" }, both: "Roll up both ends", other: "Another shape",
+  word: { size: "Size", space: "Spacing", arc: "Arc", swell: "Swell" }, text: "Text",
+  shape: { r: "Corner", points: "Points", deep: "Depth", soft: "Softness", petals: "Petals", rows: "Rows of petals", arc: "Arc", tails: "Tails" }, corners: { scoop: "Scooped", round: "Round", cut: "Cut" },
+  arrange: "Arrange", align: { left: "Align left", center: "Centre", right: "Align right", top: "Align top", middle: "Centre vertically", bottom: "Align bottom" }, spreadX: "Spread across", spreadY: "Spread down",
+  flipX: "Flip sideways", flipY: "Flip upside down", front: "Bring forward", back: "Send back", group: "Group", ungroup: "Ungroup", twin: "Duplicate", remove: "Delete", points: "Edit points",
+  cuts: { unite: "Unite", subtract: "Subtract", intersect: "Intersect", exclude: "Exclude" },
+  undo: "Undo", redo: "Redo", replay: "Watch it being painted", stop: "Finish", export: "Export", signs: "Signs", samples: "Samples", mine: "Mine", fresh: "New sign", drop: "Delete sign", name: "Name of the sign",
+  only: "Only what is picked", svg: "SVG, to keep editing", png: "PNG", copy: "Copy SVG", copied: "SVG copied", saved: "Saved", failed: "It could not be saved",
+  lightDial: "Direction of the light", gloss: "Enamel", snap: "Snap", fit: "See everything", zoomIn: "Zoom in", zoomOut: "Zoom out", hide: "Hide", show: "Show", lock: "Lock", unlock: "Unlock", close: "Close", rename: "Double click to rename",
+  made: "Painted by", code: "Code", lang: "Español", empty: "Nothing painted yet.",
+};
+export const words = { es, en };
+export type Words = typeof es;

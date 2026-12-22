@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-mustard: #d8982a;
+  --color-ink: #1d1510;
+  --color-paper: #f6ebd0;
+  --color-brick: #a5321b;
+  --color-sea: #1f4e79;
+  --color-rule: rgb(165 50 27 / 0.32);
+  --font-sans: var(--font-barlow), system-ui, sans-serif;
+  --font-display: var(--font-besley), Georgia, serif;
+}
+
+body {
+  background: #d8982a;
+  color: #1d1510;
+  font-family: var(--font-barlow), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+::selection {
+  background: #1d1510;
+  color: #d8982a;
+}
+
+:focus-visible {
+  outline: 3px solid #1f4e79;
+  outline-offset: 2px;
+}
+
+.font-display {
+  font-variant-numeric: normal;
+}
+
+.dial {
+  appearance: none;
+  height: 28px;
+  background:
+    repeating-linear-gradient(90deg, #1d1510 0 2px, transparent 2px calc((100% - 2px) / 6)) 0 50% / 100% 12px no-repeat,
+    linear-gradient(#1d1510, #1d1510) 0 50% / 100% 2px no-repeat;
+  cursor: pointer;
+}
+.dial::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 28px;
+  background: #a5321b;
+  border: 2px solid #1d1510;
+}
+.dial::-moz-range-thumb {
+  width: 10px;
+  height: 24px;
+  border-radius: 0;
+  background: #a5321b;
+  border: 2px solid #1d1510;
+}

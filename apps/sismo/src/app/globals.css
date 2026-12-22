@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-paper: #e6ebe8;
+  --color-sheet: #f3f6f4;
+  --color-ink: #10201d;
+  --color-soft: #55655f;
+  --color-rule: #c3cdc8;
+  --color-red: #e8391a;
+  --color-ochre: #d99a00;
+  --color-deep: #1d4f63;
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+}
+
+html,
+body {
+  background: #e6ebe8;
+  color: #10201d;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: #10201d;
+  color: #f3f6f4;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #a9b7b0 transparent;
+}
+
+:focus-visible {
+  outline: 2px solid #10201d;
+  outline-offset: 2px;
+}
+
+/* the variable width axis does the typographic work: wide figures, narrow data */
+.wide {
+  font-stretch: 125%;
+}
+.narrow {
+  font-stretch: 80%;
+}
+
+@keyframes notice {
+  from {
+    transform: translateY(-100%);
+  }
+}
+.notice {
+  animation: notice 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .notice {
+    animation: none;
+  }
+}
+
+/* ------------------------------ layout ------------------------------ */
+.station {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 62svh 132px auto;
+  grid-template-areas: "head" "map" "drum" "side";
+}
+.a-head {
+  grid-area: head;
+}
+.a-map {
+  grid-area: map;
+}
+.a-drum {
+  grid-area: drum;
+}
+.a-side {
+  grid-area: side;
+}
+@media (min-width: 1024px) {
+  .station {
+    height: 100svh;
+    min-height: 680px;
+    grid-template-columns: 372px minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) 148px;
+    grid-template-areas: "head map" "side map" "side drum";
+  }
+}
+
+.maplibregl-map {
+  font: inherit !important;
+}
+.maplibregl-ctrl-attrib {
+  background: rgb(243 246 244 / 0.8) !important;
+  font-size: 10px;
+}

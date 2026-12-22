@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-night: #0b1422;
+  --font-sans: var(--font-instrument), system-ui, sans-serif;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #0b1422;
+  color: #fff;
+  font-family: var(--font-instrument), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: #fff;
+  color: #0b1422;
+}
+
+:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.condensed {
+  font-stretch: 75%;
+}
+
+/* the sky can be any colour, so the text carries its own contrast */
+.on-sky {
+  text-shadow:
+    0 0 1px rgb(8 18 34 / 0.5),
+    0 1px 14px rgb(8 18 34 / 0.55);
+}
+
+.maplibregl-map {
+  font: inherit !important;
+}
+
+.maplibregl-ctrl-attrib {
+  background: #0b1422 !important;
+  color: rgb(255 255 255 / 0.75) !important;
+}
+
+.maplibregl-ctrl-attrib a {
+  color: inherit !important;
+}
+
+.maplibregl-ctrl-attrib-button {
+  filter: invert(1);
+}

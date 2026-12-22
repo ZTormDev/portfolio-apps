@@ -1,0 +1,310 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-franklin), "Franklin Gothic Medium", Arial, sans-serif;
+  --color-ink: #17171a;
+  --color-soft: #56565a;
+  --color-red: #b81d0e;
+  --color-wall: #e9e8e5;
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+    background: var(--color-wall);
+    color: var(--color-ink);
+  }
+  body {
+    font-family: var(--font-sans);
+    overscroll-behavior: none;
+  }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: #f4b400;
+    color: var(--color-ink);
+  }
+}
+
+@layer components {
+  .gallery {
+    position: fixed;
+    inset: 0;
+  }
+  .side {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: min(400px, 29vw);
+    padding: 34px 0 34px 40px;
+    display: flex;
+    flex-direction: column;
+    pointer-events: none;
+  }
+  .side > * > * {
+    pointer-events: auto;
+  }
+  .names {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .names > span {
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    white-space: nowrap;
+    font-size: 12.5px;
+    line-height: 16px;
+    font-weight: 600;
+    letter-spacing: -0.003em;
+    text-shadow:
+      0 0 3px #e9e8e5,
+      0 0 3px #e9e8e5,
+      0 0 6px #e9e8e5;
+    transition: opacity 0.25s;
+    will-change: transform;
+  }
+  .names > span[data-on="true"] {
+    z-index: 1;
+    margin-left: -7px;
+    padding: 2px 7px 3px;
+    background: #fff;
+    font-weight: 700;
+    text-shadow: none;
+    box-shadow:
+      0 1px 1px rgb(0 0 0 / 0.14),
+      3px 6px 10px -3px rgb(30 28 24 / 0.35);
+  }
+  .link {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  }
+  .link:hover {
+    text-decoration-color: currentColor;
+    color: var(--color-ink);
+  }
+  .act {
+    border-bottom: 2px solid var(--color-ink);
+    padding-bottom: 1px;
+    line-height: 1.25;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .act:hover:not(:disabled) {
+    color: var(--color-red);
+    border-color: var(--color-red);
+  }
+  .act:disabled {
+    color: var(--color-soft);
+    border-color: transparent;
+    cursor: default;
+  }
+  .title {
+    font-weight: 900;
+    line-height: 0.98;
+    letter-spacing: -0.032em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+  .finder {
+    margin-top: 30px;
+  }
+  .tab {
+    color: var(--color-soft);
+    padding: 2px 0;
+  }
+  .tab[aria-selected="true"] {
+    color: var(--color-ink);
+    font-weight: 700;
+  }
+  .tab:hover {
+    color: var(--color-ink);
+  }
+  .field {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    margin-top: 8px;
+    border-bottom: 2px solid var(--color-ink);
+  }
+  .field input {
+    width: 100%;
+    min-width: 0;
+    padding: 7px 0 8px;
+    background: none;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    outline: none;
+  }
+  .field input::placeholder {
+    color: #68686c;
+    font-weight: 400;
+    opacity: 1;
+  }
+  .field:focus-within {
+    border-color: var(--color-red);
+  }
+  .found {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 2px);
+    left: 0;
+    right: 0;
+    background: #fff;
+    box-shadow:
+      0 1px 1px rgb(0 0 0 / 0.12),
+      8px 18px 30px -8px rgb(30 28 24 / 0.32);
+  }
+  .found li {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 7px 10px;
+    font-size: 14.5px;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+  .found li[aria-selected="true"] {
+    background: #f4b400;
+  }
+  .found img,
+  .found i {
+    width: 36px;
+    height: 36px;
+    flex: none;
+    object-fit: cover;
+    object-position: 50% 16%;
+    background: #ecebe7;
+    border-radius: 50%;
+  }
+  .found b {
+    display: block;
+    font-weight: 700;
+  }
+  .found small {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 12.5px;
+    color: var(--color-soft);
+  }
+  .found li[aria-selected="true"] small {
+    color: var(--color-ink);
+  }
+  .wire {
+    height: 2px;
+    background: rgb(0 0 0 / 0.14);
+  }
+  .wire i {
+    display: block;
+    height: 100%;
+    background: #e0301e;
+    transform-origin: 0 50%;
+    transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .step {
+    position: relative;
+    padding: 0 0 15px 25px;
+  }
+  .step::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #e0301e;
+  }
+  .step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 4.5px;
+    top: 12px;
+    bottom: -8px;
+    width: 3px;
+    background: #e0301e;
+  }
+  .step button:hover b {
+    color: var(--color-red);
+  }
+  .key {
+    position: absolute;
+    left: max(31vw, 430px);
+    bottom: 30px;
+    max-width: calc(100vw - max(31vw, 430px) - 460px);
+  }
+  .key ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .key button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-align: left;
+  }
+  .key button:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .settle {
+    animation: settle 0.5s cubic-bezier(0.2, 0.75, 0.2, 1);
+  }
+  @keyframes settle {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  @media (max-width: 899px) {
+    .side {
+      inset: 0;
+      width: auto;
+      padding: 16px 16px 0;
+    }
+    .finder {
+      margin-top: 14px;
+    }
+    .field input {
+      font-size: 17px;
+      padding: 5px 0 6px;
+    }
+    .wall {
+      position: absolute;
+      inset: auto 0 0;
+      height: 36%;
+      padding: 14px 16px 24px;
+      overflow-y: auto;
+      pointer-events: auto;
+      mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 24px), transparent);
+    }
+    .key {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .settle {
+      animation: none;
+    }
+    .names > span,
+    .wire i {
+      transition: none;
+    }
+  }
+}
